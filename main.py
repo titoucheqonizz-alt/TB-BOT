@@ -1,4 +1,5 @@
 import discord
+intents.members = True
 from discord.ext import commands
 import os, random
 
@@ -52,5 +53,24 @@ async def tb_command(ctx, *, question="مساعدة"):
 @bot.command()
 async def ping(ctx):
     await ctx.send(f"Pong! 🏓 {round(bot.latency * 1000)} ms")
+@bot.event
+async def on_member_join(member):
+    channel = discord.utils.get(
+        member.guild.text_channels,
+        name="👋・welcome"
+    )
 
+    if channel:
+        embed = discord.Embed(
+            title="👋 Welcome to TIGER BLOOD _ Esports!",
+            description=(
+                f"Welcome {member.mention}!\n"
+                "❤️ We're happy to have you here!\n"
+                "📜 Please read #rules.\n"
+                "🎮 Enjoy your stay!"
+            ),
+            color=0xFFD700
+        )
+
+        await channel.send(embed=embed)
 bot.run(TOKEN)
