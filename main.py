@@ -3,8 +3,6 @@ import discord
 from discord.ext import commands
 import os
 import random
-import aiohttp
-import io
 
 TOKEN = os.getenv("DISCORD_TOKEN")
 
@@ -12,65 +10,42 @@ intents = discord.Intents.default()
 intents.members = True
 intents.message_content = True
 
-bot = commands.Bot(command_prefix="!", intents=intents)
-
-WELCOME_CHANNEL = "👋・welcome"
+bot = commands.Bot(command_prefix=["!", "?"], intents=intents)
 
 WELCOME_IMAGE = "https://cdn.discordapp.com/attachments/1586460081476604077/1587159505991634974/Tiger_Blood__.png"
 
 responses = {
-    "سلام": ["وعليكم السلام! 🤖", "أهلا بيك! واش نقدر نعاونك؟", "مرحبا بيك 👋"],
-    "مرحبا": ["مرحبا! 🤖", "أهلا وسهلا!", "نورت السيرفر 👋"],
-    "كيف حالك": ["لاباس الحمد لله 😄 وانت؟", "أنا بوت، بصح راني خدام مليح 🤖"],
-    "شكون انت": ["أنا TB-BOT 🤖، بوت مساعد في السيرفر."],
+    "سلام": ["وعليكم السلام! 🤖", "أهلا بيك! 👋"],
+    "مرحبا": ["مرحبا! 🤖", "نورت السيرفر 👋"],
+    "كيف حالك": ["لاباس الحمد لله 😄 وانت؟"],
+    "شكون انت": ["أنا TB-BOT 🤖، بوت TIGER BLOOD!"],
     "اسمك": ["اسمي TB-BOT 🤖"],
     "شكرا": ["العفو ❤️", "لا شكر على واجب!"],
     "باي": ["باي 👋 نشوفوك من بعد!"],
-    "مساعدة": ["تقدر تسقسي على السلام، اسمي، كيف حالي، أو تكتب !help للأوامر."],
-    "واش تقدر": ["نقدر نرد على أسئلة وكلمات شائعة، ونزيدو نبرمجولي ردود أخرى!"]
+    "مساعدة": ["اكتب !help لمعرفة الأوامر."]
 }
-
-async def send_welcome(member, channel):
-    try:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(WELCOME_IMAGE) as response:
-                if response.status != 200:
-                    print(f"Image download failed: {response.status}")
-                    await channel.send(f"🐅 Welcome {member.mention} to TIGER BLOOD ESPORTS!")
-                    return
-
-                image_data = await response.read()
-
-        image_file = discord.File(
-            io.BytesIO(image_data),
-            filename="Tiger_Blood.png"
-        )
-
-        await channel.send(
-            content=(
-                f"🐅 **WELCOME TO TIGER BLOOD ESPORTS!**\n"
-                f"🔥 Welcome {member.mention}!\n"
-                "❤️ We're happy to have you here!\n"
-                "📜 Please read #rules.\n"
-                "🎮 Enjoy your stay!\n"
-                "**TB | TIGER BLOOD**"
-            ),
-            file=image_file
-        )
-
-        print("WELCOME IMAGE SENT!")
-
-    except Exception as error:
-        print(f"Welcome error: {error}")
 
 @bot.event
 async def on_ready():
-    print(f"TB-BOT online: {bot.user}")
+    print(f"TB-BOT ONLINE: {bot.user}")
+
+async def send_welcome(member, channel):
+    embed = discord.Embed(
+        title="🐅 WELCOME TO TIGER BLOOD ESPORTS!",
+        description=(
+            f"🔥 Welcome {member.mention}!\n\n"
+            "❤️ We're happy to have you here!\n"
+            "📜 Please read the rules.\n"
+            "🎮 Enjoy your stay!\n\n"
+            "**TB | TIGER BLOOD**"
+        ),
+        color=0xFF0000
+    )
+    embed.set_image(url=WELCOME_IMAGE)
+    await channel.send(embed=embed)
 
 @bot.event
 async def on_member_join(member):
-    print(f"NEW MEMBER JOINED: {member.name}")
-
     channel = discord.utils.find(
         lambda c: "welcome" in c.name.lower(),
         member.guild.text_channels
@@ -78,6 +53,7 @@ async def on_member_join(member):
 
     if channel:
         await send_welcome(member, channel)
+        print("WELCOME SENT!")
     else:
         print("WELCOME CHANNEL NOT FOUND!")
 
@@ -88,22 +64,19 @@ async def on_message(message):
 
     content = message.content.lower().strip()
 
-    if bot.user in message.mentions:
-        await message.channel.send(
-            "أنا TB-BOT 🤖 اسقسي سؤال أو اكتب سلام، مساعدة، شكون انت."
-        )
-        await bot.process_commands(message)
-        return
+    if content == "tb":
+        await message.channel.send("عمك TB 😎🐅")
 
-    for keyword, answers in responses.items():
-        if keyword in content:
-            await message.channel.send(random.choice(answers))
-            break
+    elif bot.user in message.mentions:
+        await message.channel.send(
+            "I'm TB-BOT 🤖! How can I help you?"
+        )
+
     else:
-        if content.startswith("!tb"):
-            await message.channel.send(
-                "أنا TB-BOT 🤖. اكتب: !tb سلام / !tb مساعدة / !tb شكون انت"
-            )
+        for keyword, answers in responses.items():
+            if keyword in content:
+                await message.channel.send(random.choice(answers))
+                break
 
     await bot.process_commands(message)
 
@@ -116,9 +89,7 @@ async def tb_command(ctx, *, question="مساعدة"):
             await ctx.send(random.choice(answers))
             return
 
-    await ctx.send(
-        "ما فهمتش السؤال بعد 🤔 جرّب: سلام، كيف حالك، شكون انت، مساعدة."
-    )
+    await ctx.send("I'm TB-BOT 🤖! Try asking me something.")
 
 @bot.command()
 async def ping(ctx):
@@ -133,8 +104,8 @@ async def welcome(ctx):
 
     if channel:
         await send_welcome(ctx.author, channel)
-        await ctx.send("🐅 Welcome image test sent!")
+        await ctx.send("Welcome test sent! 🐅")
     else:
-        await ctx.send("ما لقيتش قناة الترحيب!")
+        await ctx.send("Welcome channel not found!")
 
 bot.run(TOKEN)
