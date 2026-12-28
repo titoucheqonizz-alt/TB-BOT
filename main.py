@@ -1,3 +1,4 @@
+
 import discord
 from discord.ext import commands
 import os
@@ -87,7 +88,7 @@ async def on_member_join(member):
                 "🎮 Enjoy your stay!\n\n"
                 "**TB | TIGER BLOOD**"
             ),
-            color=0xFFD700
+            color=0xFF0000
         )
 
         embed.set_image(
