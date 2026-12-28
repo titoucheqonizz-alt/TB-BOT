@@ -3,6 +3,8 @@ import discord
 from discord.ext import commands
 import os
 import random
+import aiohttp
+import io
 
 TOKEN = os.getenv("DISCORD_TOKEN")
 
@@ -14,7 +16,7 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 WELCOME_CHANNEL = "👋・welcome"
 
-WELCOME_IMAGE = "https://cdn.discordapp.com/attachments/1586460081476604077/1587159505991634974/Tiger_Blood__.png?ex=6b33ecfa&is=6b329b7a&hm=d0e923996ca2f3186c01deb36badc05d06541e7a149ca69beeb08e001f9e06fa"
+WELCOME_IMAGE = "https://cdn.discordapp.com/attachments/1586460081476604077/1587159505991634974/Tiger_Blood__.png"
 
 responses = {
     "سلام": ["وعليكم السلام! 🤖", "أهلا بيك! واش نقدر نعاونك؟", "مرحبا بيك 👋"],
@@ -29,36 +31,53 @@ responses = {
 }
 
 async def send_welcome(member, channel):
-    embed = discord.Embed(
-        title="🐅 WELCOME TO TIGER BLOOD ESPORTS!",
-        description=(
-            f"🔥 Welcome {member.mention}!\n\n"
-            "❤️ We're happy to have you here!\n"
-            "📜 Please read #rules.\n"
-            "🎮 Enjoy your stay!\n\n"
-            "**TB | TIGER BLOOD**"
-        ),
-        color=0xFF0000
-    )
-    embed.set_image(url=WELCOME_IMAGE)
-    await channel.send(embed=embed)
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(WELCOME_IMAGE) as response:
+                if response.status != 200:
+                    print(f"Image download failed: {response.status}")
+                    await channel.send(f"🐅 Welcome {member.mention} to TIGER BLOOD ESPORTS!")
+                    return
+
+                image_data = await response.read()
+
+        image_file = discord.File(
+            io.BytesIO(image_data),
+            filename="Tiger_Blood.png"
+        )
+
+        await channel.send(
+            content=(
+                f"🐅 **WELCOME TO TIGER BLOOD ESPORTS!**\n"
+                f"🔥 Welcome {member.mention}!\n"
+                "❤️ We're happy to have you here!\n"
+                "📜 Please read #rules.\n"
+                "🎮 Enjoy your stay!\n"
+                "**TB | TIGER BLOOD**"
+            ),
+            file=image_file
+        )
+
+        print("WELCOME IMAGE SENT!")
+
+    except Exception as error:
+        print(f"Welcome error: {error}")
 
 @bot.event
 async def on_ready():
-    print(f"Bot online: {bot.user}")
+    print(f"TB-BOT online: {bot.user}")
 
 @bot.event
 async def on_member_join(member):
     print(f"NEW MEMBER JOINED: {member.name}")
 
-    channel = discord.utils.get(
-        member.guild.text_channels,
-        name=WELCOME_CHANNEL
+    channel = discord.utils.find(
+        lambda c: "welcome" in c.name.lower(),
+        member.guild.text_channels
     )
 
     if channel:
         await send_welcome(member, channel)
-        print("WELCOME SENT!")
     else:
         print("WELCOME CHANNEL NOT FOUND!")
 
@@ -107,14 +126,14 @@ async def ping(ctx):
 
 @bot.command()
 async def welcome(ctx):
-    channel = discord.utils.get(
-        ctx.guild.text_channels,
-        name=WELCOME_CHANNEL
+    channel = discord.utils.find(
+        lambda c: "welcome" in c.name.lower(),
+        ctx.guild.text_channels
     )
 
     if channel:
         await send_welcome(ctx.author, channel)
-        await ctx.send("تم إرسال صورة الترحيب! 🐅")
+        await ctx.send("🐅 Welcome image test sent!")
     else:
         await ctx.send("ما لقيتش قناة الترحيب!")
 
