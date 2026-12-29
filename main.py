@@ -28,6 +28,7 @@ responses = {
 @bot.event
 async def on_ready():
     print(f"TB-BOT ONLINE: {bot.user}")
+    print("REGISTERED COMMANDS:", [cmd.name for cmd in bot.commands])
 
 async def send_welcome(member, channel):
     embed = discord.Embed(
@@ -46,6 +47,8 @@ async def send_welcome(member, channel):
 
 @bot.event
 async def on_member_join(member):
+    print(f"NEW MEMBER JOINED: {member}")
+
     channel = discord.utils.find(
         lambda c: "welcome" in c.name.lower(),
         member.guild.text_channels
@@ -61,6 +64,8 @@ async def on_member_join(member):
 async def on_message(message):
     if message.author.bot:
         return
+
+    print(f"MESSAGE RECEIVED: {message.author} | {message.content}")
 
     content = message.content.lower().strip()
 
@@ -107,5 +112,9 @@ async def welcome(ctx):
         await ctx.send("Welcome test sent! 🐅")
     else:
         await ctx.send("Welcome channel not found!")
+
+@bot.event
+async def on_command_error(ctx, error):
+    print(f"COMMAND ERROR: {type(error).__name__}: {error}")
 
 bot.run(TOKEN)
