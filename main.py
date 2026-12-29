@@ -84,7 +84,7 @@ async def on_message(message):
                 break
 
     await bot.process_commands(message)
-
+print("COMMANDS CHECKED")
 @bot.command(name="tb")
 async def tb_command(ctx, *, question="مساعدة"):
     question = question.lower().strip()
