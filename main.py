@@ -28,7 +28,6 @@ responses = {
 @bot.event
 async def on_ready():
     print(f"TB-BOT ONLINE: {bot.user}")
-    print("REGISTERED COMMANDS:", [cmd.name for cmd in bot.commands])
 
 async def send_welcome(member, channel):
     embed = discord.Embed(
@@ -47,8 +46,6 @@ async def send_welcome(member, channel):
 
 @bot.event
 async def on_member_join(member):
-    print(f"NEW MEMBER JOINED: {member}")
-
     channel = discord.utils.find(
         lambda c: "welcome" in c.name.lower(),
         member.guild.text_channels
@@ -65,56 +62,52 @@ async def on_message(message):
     if message.author.bot:
         return
 
-    print(f"MESSAGE RECEIVED: {message.author} | {message.content}")
-
     content = message.content.lower().strip()
 
+    # أمر ping
+    if content in ["!ping", "?ping"]:
+        await message.channel.send(
+            f"Pong! 🏓 {round(bot.latency * 1000)} ms"
+        )
+        return
+
+    # أمر TB
+    if content in ["!tb", "?tb"]:
+        await message.channel.send("عمك TB 😎🐅")
+        return
+
+    # كلمة TB
     if content == "tb":
         await message.channel.send("عمك TB 😎🐅")
+        return
 
-    elif bot.user in message.mentions:
+    # اختبار الترحيب
+    if content in ["!welcome", "?welcome"]:
+        channel = discord.utils.find(
+            lambda c: "welcome" in c.name.lower(),
+            message.guild.text_channels
+        )
+
+        if channel:
+            await send_welcome(message.author, channel)
+            await message.channel.send("Welcome test sent! 🐅")
+        else:
+            await message.channel.send("Welcome channel not found!")
+        return
+
+    # الرد على منشن البوت
+    if bot.user in message.mentions:
         await message.channel.send(
             "I'm TB-BOT 🤖! How can I help you?"
         )
+        return
 
-    else:
-        for keyword, answers in responses.items():
-            if keyword in content:
-                await message.channel.send(random.choice(answers))
-                break
+    # الردود العادية
+    for keyword, answers in responses.items():
+        if keyword in content:
+            await message.channel.send(random.choice(answers))
+            break
 
     await bot.process_commands(message)
-print("COMMANDS CHECKED")
-@bot.command(name="tb")
-async def tb_command(ctx, *, question="مساعدة"):
-    question = question.lower().strip()
-
-    for keyword, answers in responses.items():
-        if keyword in question:
-            await ctx.send(random.choice(answers))
-            return
-
-    await ctx.send("I'm TB-BOT 🤖! Try asking me something.")
-
-@bot.command()
-async def ping(ctx):
-    await ctx.send(f"Pong! 🏓 {round(bot.latency * 1000)} ms")
-
-@bot.command()
-async def welcome(ctx):
-    channel = discord.utils.find(
-        lambda c: "welcome" in c.name.lower(),
-        ctx.guild.text_channels
-    )
-
-    if channel:
-        await send_welcome(ctx.author, channel)
-        await ctx.send("Welcome test sent! 🐅")
-    else:
-        await ctx.send("Welcome channel not found!")
-
-@bot.event
-async def on_command_error(ctx, error):
-    print(f"COMMAND ERROR: {type(error).__name__}: {error}")
 
 bot.run(TOKEN)
